@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forgevers</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Georgia', serif;
+            line-height: 1.8;
+            margin: 0;
+            padding: 0;
+            background-color: #f9f5e9;
+            color: #333;
+        }
+        header {
+            background: #5a3921;
+            color: #f9f5e9;
+            padding: 30px 0;
+            border-bottom: 3px solid #8b5a2b;
+        }
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+        }
+        .logo-icon {
+            font-size: 32px;
+            margin-right: 15px;
+            color: #f9f5e9;
+        }
+        .authors-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .author-card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.3s;
+            text-align: center;
+            border-left: 4px solid #8b5a2b;
+        }
+        .author-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .poems-list {
+            display: none;
+            margin-top: 30px;
+        }
+        .poem-card {
+            background: #fff;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            cursor: pointer;
+            border-left: 4px solid #5a3921;
+            position: relative;
+        }
+        .poem-actions {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 10px;
+        }
+        .poem-action-btn {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            color: #8b5a2b;
+            transition: color 0.3s;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .poem-action-btn:hover {
+            color: #5a3921;
+        }
+        .poem-action-btn.active {
+            color: #e74c3c;
+        }
+        .poem-content {
+            display: none;
+            background: #fff9f0;
+            padding: 20px;
+            margin-top: 10px;
+            border-radius: 0 0 5px 5px;
+            white-space: pre-line;
+            line-height: 2;
+            font-style: italic;
+        }
+        .back-button {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 10px 20px;
+            background: #5a3921;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .active {
+            display: block;
+        }
+        h2 {
+            color: #5a3921;
+            border-bottom: 2px solid #8b5a2b;
+            padding-bottom: 10px;
+        }
+        footer {
+            background: #5a3921;
+            color: #f9f5e9;
+            text-align: center;
+            padding: 20px 0;
+            margin-top: 40px;
+        }
+        
+        /* Стили для модальных окон */
+        .modal {
+            display: flex;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: #f9f5e9;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .login-btn {
+            background: #5a3921;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            margin: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 150px;
+            transition: background 0.3s;
+        }
+        
+        .login-btn:hover {
+            background: #8b5a2b;
+        }
+        
+        .writer-btn {
+            background: #8b5a2b;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #5a3921;
+            font-weight: bold;
+        }
+        
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #8b5a2b;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+            font-family: 'Georgia', serif;
+        }
+        
+        .form-group textarea {
+            height: 150px;
+            resize: vertical;
+        }
+        
+        .form-hint {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        /* Стили для бургер меню */
+        #burger-menu {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 999;
+        }
+        
+        #burger-btn {
+            background: #5a3921;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 20px;
+            transition: background 0.3s;
+        }
+        
+        #burger-btn:hover {
+            background: #8b5a2b;
+        }
+        
+        #sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 250px;
+            height: 100%;
+            background: #5a3921;
+            transition: 0.3s;
+            padding: 20px;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.3);
+        }
+        
+        #sidebar.active {
+            left: 0;
+        }
+        
+        #close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            cursor: pointer;
+        }
+        
+        .profile-btn {
+            background: #8b5a2b;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            margin-top: 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        
+        .profile-btn:hover {
+            background: #9d6b3a;
+        }
+        
+        /* Стили для профиля */
+        .profile-section {
+            display: none;
+        }
+        
+        .profile-section.active {
+            display: block;
+        }
+        
+        .favorite-poem, .published-poem {
+            background: #fff;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            border-left: 4px solid #8b5a2b;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .stat-card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 5px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #5a3921;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .publish-form {
+            background: #fff;
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .poem-stats {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #666;
+            display: flex;
+            gap: 15px;
+        }
+        
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Окно выбора роли -->
+    <div id="role-modal" class="modal">
+        <div class="modal-content">
+            <h2 style="color: #5a3921; margin-bottom: 20px;">Кем вы будете?</h2>
+            <button onclick="selectRole('reader')" class="login-btn">Читатель</button>
+            <button onclick="selectRole('writer')" class="login-btn writer-btn">Писатель</button>
+        </div>
+    </div>
+
+    <!-- Окно регистрации -->
+    <div id="register-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <h2 style="color: #5a3921; margin-bottom: 20px;">Регистрация</h2>
+            <form id="register-form">
+                <div class="form-group">
+                    <label for="firstName">Имя</label>
+                    <input type="text" id="firstName" required>
+                    <div class="form-hint">или псевдоним</div>
+                </div>
+                <div class="form-group">
+                    <label for="lastName">Фамилия</label>
+                    <input type="text" id="lastName">
+                </div>
+                <button type="submit" class="login-btn" style="width: 100%; margin: 10px 0;">Зарегистрироваться</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Бургер меню -->
+    <div id="burger-menu">
+        <button id="burger-btn">☰</button>
+        <div id="sidebar">
+            <button id="close-btn">×</button>
+            <div style="margin-top: 50px;">
+                <h3 style="color: #f9f5e9; border-bottom: 1px solid #8b5a2b; padding-bottom: 10px;">Профиль</h3>
+                <div id="user-info" style="color: #f9f5e9; margin-top: 20px;">
+                    <p>Имя: <span id="user-name">-</span></p>
+                    <p>Роль: <span id="user-role">Не авторизован</span></p>
+                    <button onclick="openProfile()" class="profile-btn">Мой профиль</button>
+                    <button onclick="logout()" style="background: #7a4a2b; color: white; border: none; padding: 8px 15px; margin-top: 10px; border-radius: 5px; cursor: pointer; width: 100%;">Выйти</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно профиля -->
+    <div id="profile-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <button id="close-profile-btn" style="background: none; border: none; font-size: 24px; position: absolute; top: 15px; right: 15px; cursor: pointer; color: #5a3921;">×</button>
+            <h2 style="color: #5a3921; margin-bottom: 20px;">Мой профиль</h2>
+            
+            <!-- Профиль читателя -->
+            <div id="reader-profile" class="profile-section">
+                <h3 style="color: #5a3921;">Избранные стихи</h3>
+                <div id="favorite-poems-list">
+                    <!-- Сюда будут добавляться избранные стихи -->
+                </div>
+            </div>
+            
+            <!-- Профиль писателя -->
+            <div id="writer-profile" class="profile-section">
+                <h3 style="color: #5a3921;">Статистика</h3>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="views-count">0</div>
+                        <div class="stat-label">
+                            <i class="fas fa-eye"></i> Прочтений
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="likes-count">0</div>
+                        <div class="stat-label">
+                            <i class="fas fa-heart"></i> Лайков
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="favorites-count">0</div>
+                        <div class="stat-label">
+                            <i class="fas fa-star"></i> В избранном
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="published-count">0</div>
+                        <div class="stat-label">
+                            <i class="fas fa-scroll"></i> Опубликовано
+                        </div>
+                    </div>
+                </div>
+                
+                <h3 style="color: #5a3921; margin-top: 30px;">Опубликовать стих</h3>
+                <div class="publish-form">
+                    <form id="publish-poem-form">
+                        <div class="form-group">
+                            <label for="poem-title">Название стиха</label>
+                            <input type="text" id="poem-title" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="poem-content">Текст стиха</label>
+                            <textarea id="poem-content" required></textarea>
+                        </div>
+                        <button type="submit" class="login-btn" style="width: 100%;">Опубликовать</button>
+                    </form>
+                </div>
+                
+                <h3 style="color: #5a3921; margin-top: 30px;">Мои стихи</h3>
+                <div id="published-poems-list">
+                    <!-- Сюда будут добавляться опубликованные стихи -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <i class="fas fa-scroll logo-icon"></i>
+                <h1>Forgevers</h1>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div id="authors-section">
+            <h2>Поэты</h2>
+            <div class="authors-list">
+                <div class="author-card" onclick="showPoems('pushkin')">
+                    <h3>Александр Пушкин</h3>
+                    <p>1799-1837</p>
+                </div>
+                <div class="author-card" onclick="showPoems('lermontov')">
+                    <h3>Михаил Лермонтов</h3>
+                    <p>1814-1841</p>
+                </div>
+                <div class="author-card" onclick="showPoems('esenin')">
+                    <h3>Сергей Есенин</h3>
+                    <p>1895-1925</p>
+                </div>
+                <div class="author-card" onclick="showPoems('ahmatova')">
+                    <h3>Анна Ахматова</h3>
+                    <p>1889-1966</p>
+                </div>
+                <div class="author-card" onclick="showPoems('blok')">
+                    <h3>Александр Блок</h3>
+                    <p>1880-1921</p>
+                </div>
+                <div class="author-card" onclick="showPoems('tsvetaeva')">
+                    <h3>Марина Цветаева</h3>
+                    <p>1892-1941</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Стихи Пушкина -->
+        <div id="pushkin-poems" class="poems-list">
+            <a href="#" class="back-button" onclick="hidePoems()">← Назад к авторам</a>
+            <h2>Александр Пушкин</h2>
+            <div class="poem-card">
+                <div class="poem-actions">
+                    <button class="poem-action-btn like-btn" onclick="toggleLike(this)" title="Нравится">
+                        <i class="far fa-heart"></i>
+                    </button>
+                    <button class="poem-action-btn favorite-btn" onclick="toggleFavorite(this)" title="В избранное">
+                        <i class="far fa-star"></i>
+                    </button>
+                </div>
+                <h3 onclick="showPoemContent('pushkin1')">Я помню чудное мгновенье...</h3>
+                <p>1825</p>
+            </div>
+            <div id="pushkin1" class="poem-content">
+                Я помню чудное мгновенье:
+                Передо мной явилась ты,
+                Как мимолетное виденье,
+                Как гений чистой красоты.
+
+                В томленьях грусти безнадежной,
+                В тревогах шумной суеты,
+                Звучал мне долго голос нежный
+                И снились милые черты.
+
+                Шли годы. Бурь порыв мятежный
+                Рассеял прежние мечты,
+                И я забыл твой голос нежный,
+                Твои небесные черты.
+
+                В глуши, во мраке заточенья
+                Тянулись тихо дни мои
+                Без божества, без вдохновенья,
+                Без слез, без жизни, без любви.
+
+                Душе настало пробужденье:
+                И вот опять явилась ты,
+                Как мимолетное виденье,
+                Как гений чистой красоты.
+
+                И сердце бьется в упоенье,
+                И для него воскресли вновь
+                И божество, и вдохновенье,
+                И жизнь, и слезы, и любовь.
+            </div>
+
+            <div class="poem-card">
+                <div class="poem-actions">
+                    <button class="poem-action-btn like-btn" onclick="toggleLike(this)" title="Нравится">
+                        <i class="far fa-heart"></i>
+                    </button>
+                    <button class="poem-action-btn favorite-btn" onclick="toggleFavorite(this)" title="В избранное">
+                        <i class="far fa-star"></i>
+                    </button>
+                </div>
+                <h3 onclick="showPoemContent('pushkin2')">Зимнее утро</h3>
+                <p>1829</p>
+            </div>
+            <div id="pushkin2" class="poem-content">
+                Мороз и солнце; день чудесный!
+                Еще ты дремлешь, друг прелестный —
+                Пора, красавица, проснись:
+                Открой сомкнуты негой взоры
+                Навстречу северной Авроры,
+                Звездою севера явись!
+
+                Вечор, ты помнишь, вьюга злилась,
+                На мутном небе мгла носилась;
+                Луна, как бледное пятно,
+                Сквозь тучи мрачные желтела,
+                И ты печальная сидела —
+                А нынче... погляди в окно:
+
+                Под голубыми небесами
+                Великолепными коврами,
+                Блестя на солнце, снег лежит;
+                Прозрачный лес один чернеет,
+                И ель сквозь иней зеленеет,
+                И речка подо льдом блестит.
+
+                Вся комната янтарным блеском
+                Озарена. Веселым треском
+                Трещит затопленная печь.
+                Приятно думать у лежанки.
+                Но знаешь: не велеть ли в санки
+                Кобылку бурую запречь?
+
+                Скользя по утреннему снегу,
+                Друг милый, предадимся бегу
+                Нетерпеливого коня
+                И навестим поля пустые,
+                Леса, недавно столь густые,
+                И берег, милый для меня.
+            </div>
+        </div>
+
+        <!-- Стихи Лермонтова -->
+        <div id="lermontov-poems" class="poems-list">
+            <a href="#" class="back-button" onclick="hidePoems()">← Назад к авторам</a>
+            <h2>Михаил Лермонтов</h2>
+            <div class="poem-card">
+                <div class="poem-actions">
+                    <button class="poem-action-btn like-btn" onclick="toggleLike(this)" title="Нравится">
+                        <i class="far fa-heart"></i>
+                    </button>
+                    <button class="poem-action-btn favorite-btn" onclick="toggleFavorite(this)" title="В избранное">
+                        <i class="far fa-star"></i>
+                    </button>
+                </div>
+                <h3 onclick="showPoemContent('lermontov1')">Парус</h3>
+                <p>1832</p>
+            </div>
+            <div id="lermontov1" class="poem-content">
+                Белеет парус одинокой
+                В тумане моря голубом!..
+                Что ищет он в стране далекой?
+                Что кинул он в краю родном?..
+
+                Играют волны — ветер свищет,
+                И мачта гнется и скрыпит...
+                Увы! он счастия не ищет
+                И не от счастия бежит!
+
+                Под ним струя светлей лазури,
+                Над ним луч солнца золотой...
+                А он, мятежный, просит бури,
+                Как будто в бурях есть покой!
+            </div>
+
+            <div class="poem-card">
+                <div class="poem-actions">
+                    <button class="poem-action-btn like-btn" onclick="toggleLike(this)" title="Нравится">
+                        <i class="far fa-heart"></i>
+                    </button>
+                    <button class="poem-action-btn favorite-btn" onclick="toggleFavorite(this)" title="В избранное">
+                        <i class="far fa-star"></i>
+                    </button>
+                </div>
+                <h3 onclick="showPoemContent('lermontov2')">Смерть поэта</h3>
+                <p>1837</p>
+            </div>
+            <div id="lermontov2" class="poem-content">
+                Погиб Поэт! — невольник чести —
+                Пал, оклеветанный молвой,
+                С свинцом в груди и жаждой мести,
+                Поникнув гордой головой!..
+                
+                Не вынесла душа Поэта
+                Позора мелочных обид,
+                Восстал он против мнений света
+                Один, как прежде... и убит!
+                
+                Убит!.. к чему теперь рыданья,
+                Пустых похвал ненужный хор
+                И жалкий лепет оправданья?
+                Судьбы свершился приговор!
+                
+                Не вы ль сперва так злобно гнали
+                Его свободный, смелый дар
+                И для потехи раздували
+                Чуть затаившийся пожар?
+                
+                Что ж? веселитесь... — он мучений
+                Последних вынести не мог:
+                Угас, как светоч, дивный гений,
+                Увял торжественный венок.
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>Forgevers &copy; 2025 | Все права защищены</p>
+        </div>
+    </footer>
+
+    <script>
+        let selectedRole = '';
+        let userData = {
+            favorites: [],
+            likedPoems: [],
+            publishedPoems: [],
+            stats: {
+                views: 0,
+                likes: 0,
+                favorites: 0,
+                published: 0
+            }
+        };
+        
+        // Функции для регистрации
+        function selectRole(role) {
+            selectedRole = role;
+            document.getElementById('role-modal').style.display = 'none';
+            document.getElementById('register-modal').style.display = 'flex';
+        }
+        
+        function registerUser() {
+            const firstName = document.getElementById('firstName').value;
+            const lastName = document.getElementById('lastName').value;
+            
+            if (!firstName) {
+                alert('Пожалуйста, введите имя или псевдоним');
+                return;
+            }
+            
+            // Сохраняем в localStorage
+            localStorage.setItem('userRole', selectedRole);
+            localStorage.setItem('userFirstName', firstName);
+            localStorage.setItem('userLastName', lastName);
+            localStorage.setItem('isLoggedIn', 'true');
+            
+            // Загружаем данные пользователя
+            loadUserData();
+            
+            document.getElementById('register-modal').style.display = 'none';
+            updateUserInfo();
+        }
+        
+        function logout() {
+            localStorage.removeItem('userRole');
+            localStorage.removeItem('userFirstName');
+            localStorage.removeItem('userLastName');
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('userData');
+            
+            document.getElementById('user-role').textContent = 'Не авторизован';
+            document.getElementById('user-name').textContent = '-';
+            document.getElementById('role-modal').style.display = 'flex';
+            closeSidebar();
+            closeProfile();
+        }
+        
+        function updateUserInfo() {
+            const userRole = localStorage.getItem('userRole');
+            const userFirstName = localStorage.getItem('userFirstName');
+            const userLastName = localStorage.getItem('userLastName');
+            
+            document.getElementById('user-role').textContent = userRole === 'reader' ? 'Читатель' : 'Писатель';
+            
+            let displayName = userFirstName;
+            if (userLastName) {
+                displayName += ' ' + userLastName;
+            }
+            document.getElementById('user-name').textContent = displayName;
+        }
+        
+        // Функции для профиля
+        function openProfile() {
+            const userRole = localStorage.getItem('userRole');
+            document.getElementById('profile-modal').style.display = 'flex';
+            
+            // Показываем соответствующий профиль
+            if (userRole === 'reader') {
+                document.getElementById('reader-profile').classList.add('active');
+                document.getElementById('writer-profile').classList.remove('active');
+                loadFavoritePoems();
+            } else {
+                document.getElementById('writer-profile').classList.add('active');
+                document.getElementById('reader-profile').classList.remove('active');
+                loadWriterStats();
+                loadPublishedPoems();
+            }
+            
+            closeSidebar();
+        }
+        
+        function closeProfile() {
+            document.getElementById('profile-modal').style.display = 'none';
+        }
+        
+        function loadFavoritePoems() {
+            const favoritesList = document.getElementById('favorite-poems-list');
+            favoritesList.innerHTML = '';
+            
+            if (userData.favorites.length === 0) {
+                favoritesList.innerHTML = '<p>У вас пока нет избранных стихов</p>';
+                return;
+            }
+            
+            userData.favorites.forEach(poem => {
+                const poemElement = document.createElement('div');
+                poemElement.className = 'favorite-poem';
+                poemElement.innerHTML = `
+                    <h4>${poem.title}</h4>
+                    <p><em>${poem.author}</em></p>
+                    <p>${poem.content.substring(0, 100)}...</p>
+                `;
+                favoritesList.appendChild(poemElement);
+            });
+        }
+        
+        function loadWriterStats() {
+            document.getElementById('views-count').textContent = userData.stats.views;
+            document.getElementById('likes-count').textContent = userData.stats.likes;
+            document.getElementById('favorites-count').textContent = userData.stats.favorites;
+            document.getElementById('published-count').textContent = userData.stats.published;
+        }
+        
+        function loadPublishedPoems() {
+            const publishedList = document.getElementById('published-poems-list');
+            publishedList.innerHTML = '';
+            
+            if (userData.publishedPoems.length === 0) {
+                publishedList.innerHTML = '<p>Вы еще не опубликовали ни одного стиха</p>';
+                return;
+            }
+            
+            userData.publishedPoems.forEach(poem => {
+                const poemElement = document.createElement('div');
+                poemElement.className = 'published-poem';
+                poemElement.innerHTML = `
+                    <h4>${poem.title}</h4>
+                    <p>${poem.content.substring(0, 150)}...</p>
+                    <div class="poem-stats">
+                        <div class="stat-item">
+                            <i class="fas fa-eye"></i> ${poem.views}
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-heart"></i> ${poem.likes}
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-star"></i> ${poem.favorites}
+                        </div>
+                    </div>
+                `;
+                publishedList.appendChild(poemElement);
+            });
+        }
+        
+        function publishPoem() {
+            const title = document.getElementById('poem-title').value;
+            const content = document.getElementById('poem-content').value;
+            
+            if (!title || !content) {
+                alert('Пожалуйста, заполните все поля');
+                return;
+            }
+            
+            const newPoem = {
+                id: Date.now(),
+                title: title,
+                content: content,
+                author: localStorage.getItem('userFirstName') + ' ' + (localStorage.getItem('userLastName') || ''),
+                views: 0,
+                likes: 0,
+                favorites: 0,
+                date: new Date().toLocaleDateString()
+            };
+            
+            userData.publishedPoems.push(newPoem);
+            userData.stats.published++;
+            saveUserData();
+            
+            document.getElementById('publish-poem-form').reset();
+            loadWriterStats();
+            loadPublishedPoems();
+            
+            alert('Стих успешно опубликован!');
+        }
+        
+        // Функции для взаимодействия со стихами
+        function toggleLike(button) {
+            if (!localStorage.getItem('isLoggedIn')) {
+                alert('Пожалуйста, войдите в систему');
+                return;
+            }
+            
+            const icon = button.querySelector('i');
+            if (button.classList.contains('active')) {
+                button.classList.remove('active');
+                icon.classList.remove('fas');
+                icon.classList.add('far');
+            } else {
+                button.classList.add('active');
+                icon.classList.remove('far');
+                icon.classList.add('fas');
+            }
+            
+            // Здесь можно добавить логику для обновления статистики
+        }
+        
+        function toggleFavorite(button) {
+            if (!localStorage.getItem('isLoggedIn')) {
+                alert('Пожалуйста, войдите в систему');
+                return;
+            }
+            
+            const poemCard = button.closest('.poem-card');
+            const title = poemCard.querySelector('h3').textContent;
+            const content = poemCard.nextElementSibling.textContent;
+            
+            const icon = button.querySelector('i');
+            
+            if (button.classList.contains('active')) {
+                // Удаляем из избранного
+                userData.favorites = userData.favorites.filter(poem => poem.title !== title);
+                button.classList.remove('active');
+                icon.classList.remove('fas');
+                icon.classList.add('far');
+            } else {
+                // Добавляем в избранное
+                userData.favorites.push({
+                    title: title,
+                    content: content,
+                    author: document.querySelector('h2').textContent
+                });
+                button.classList.add('active');
+                icon.classList.remove('far');
+                icon.classList.add('fas');
+            }
+            
+            saveUserData();
+        }
+        
+        // Функции для работы с данными
+        function loadUserData() {
+            const savedData = localStorage.getItem('userData');
+            if (savedData) {
+                userData = JSON.parse(savedData);
+            }
+            
+            // Обновляем состояние кнопок на основе сохраненных данных
+            updateButtonsState();
+        }
+        
+        function updateButtonsState() {
+            // Обновляем состояние кнопок избранного
+            document.querySelectorAll('.poem-card').forEach(card => {
+                const title = card.querySelector('h3').textContent;
+                const favoriteBtn = card.querySelector('.favorite-btn');
+                const likeBtn = card.querySelector('.like-btn');
+                
+                // Проверяем избранное
+                if (userData.favorites.some(poem => poem.title === title)) {
+                    favoriteBtn.classList.add('active');
+                    const icon = favoriteBtn.querySelector('i');
+                    icon.classList.remove('far');
+                    icon.classList.add('fas');
+                }
+                
+                // Проверяем лайки
+                if (userData.likedPoems.some(poem => poem.title === title)) {
+                    likeBtn.classList.add('active');
+                    const icon = likeBtn.querySelector('i');
+                    icon.classList.remove('far');
+                    icon.classList.add('fas');
+                }
+            });
+        }
+        
+        function saveUserData() {
+            localStorage.setItem('userData', JSON.stringify(userData));
+        }
+        
+        // Функции для бургер меню
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('active');
+        }
+        
+        function closeSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.remove('active');
+        }
+        
+        // Проверка авторизации при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            const roleModal = document.getElementById('role-modal');
+            const registerModal = document.getElementById('register-modal');
+            
+            if (isLoggedIn === 'true') {
+                roleModal.style.display = 'none';
+                registerModal.style.display = 'none';
+                loadUserData();
+                updateUserInfo();
+            } else {
+                roleModal.style.display = 'flex';
+            }
+            
+            // Обработчик формы регистрации
+            document.getElementById('register-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                registerUser();
+            });
+            
+            // Обработчик формы публикации стиха
+            document.getElementById('publish-poem-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                publishPoem();
+            });
+            
+            // Добавляем обработчики событий
+            document.getElementById('burger-btn').addEventListener('click', toggleSidebar);
+            document.getElementById('close-btn').addEventListener('click', closeSidebar);
+            document.getElementById('close-profile-btn').addEventListener('click', closeProfile);
+            
+            // Закрываем sidebar при клике вне его
+            document.addEventListener('click', function(event) {
+                const sidebar = document.getElementById('sidebar');
+                const burgerBtn = document.getElementById('burger-btn');
+                
+                if (sidebar.classList.contains('active') && 
+                    !sidebar.contains(event.target) && 
+                    !burgerBtn.contains(event.target)) {
+                    closeSidebar();
+                }
+            });
+        });
+        
+        function showPoems(authorId) {
+            // Скрываем всех авторов
+            document.getElementById('authors-section').style.display = 'none';
+            
+            // Показываем выбранного автора
+            document.getElementById(authorId + '-poems').classList.add('active');
+        }
+        
+        function hidePoems() {
+            // Показываем всех авторов
+            document.getElementById('authors-section').style.display = 'block';
+            
+            // Скрываем все стихи
+            const poemsLists = document.querySelectorAll('.poems-list');
+            poemsLists.forEach(list => {
+                list.classList.remove('active');
+            });
+            
+            // Скрываем все открытые стихи
+            const poemContents = document.querySelectorAll('.poem-content');
+            poemContents.forEach(content => {
+                content.style.display = 'none';
+            });
+        }
+        
+        function showPoemContent(poemId) {
+            // Скрываем все открытые стихи
+            const poemContents = document.querySelectorAll('.poem-content');
+            poemContents.forEach(content => {
+                if (content.id !== poemId) {
+                    content.style.display = 'none';
+                }
+            });
+            
+            // Показываем/скрываем выбранный стих
+            const poemContent = document.getElementById(poemId);
+            if (poemContent.style.display === 'block') {
+                poemContent.style.display = 'none';
+            } else {
+                poemContent.style.display = 'block';
+                
+                // Обновляем статистику просмотров для писателей
+                if (localStorage.getItem('userRole') === 'writer') {
+                    userData.stats.views++;
+                    saveUserData();
+                }
+            }
+        }
+    </script>
+</body>
+</html>
